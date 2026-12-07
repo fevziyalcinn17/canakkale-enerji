@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f6f8b"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ÇNK Enerji"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Çanakkale RES-GES Atlası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: tek sütun mobil uygulama; üstte sabit başlık + sekmeler, altında harita/liste/firma/grafik/iletişim görünümleri */
+:root{
+  --bg:#eef2f1; --surface:#ffffff; --ink:#14232a; --muted:#5b6b70; --line:#d5dedc;
+  --sea:#d6e6ee; --land:#f7f9f6; --landline:#a9bab6;
+  --wind:#1f6f8b; --sun:#d98a0b; --plan:#8a5cc2; --con:#c2512f; --ok:#2e7d4f;
+  --chip:#e3ebe9;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f181b; --surface:#16232771; --surface:#172328; --ink:#e4ecea; --muted:#93a5a8; --line:#2a3a3f;
+  --sea:#13303b; --land:#1d2b2f; --landline:#3f5a5f;
+  --wind:#5cb7d6; --sun:#f0a92e; --plan:#b48ce6; --con:#e57a57; --ok:#5fbf86; --chip:#22343a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f181b; --surface:#172328; --ink:#e4ecea; --muted:#93a5a8; --line:#2a3a3f;
+  --sea:#13303b; --land:#1d2b2f; --landline:#3f5a5f;
+  --wind:#5cb7d6; --sun:#f0a92e; --plan:#b48ce6; --con:#e57a57; --ok:#5fbf86; --chip:#22343a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 0}
+h1{font-family:var(--display);font-weight:700;font-size:1.7rem;letter-spacing:.01em;margin:0;line-height:1.1;text-wrap:balance}
+.sub{color:var(--muted);font-size:.82rem;margin:2px 0 10px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{flex:0 0 auto;border:0;background:none;color:var(--muted);font:600 .9rem var(--body);padding:10px 12px;border-bottom:3px solid transparent;cursor:pointer}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--wind)}
+nav.tabs button:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--wind);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
+.kpi b{display:block;font-family:var(--display);font-size:1.6rem;line-height:1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+@media (max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:var(--muted);font:600 .8rem var(--body);padding:6px 11px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px #0002}
+select{font:500 .85rem var(--body);padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.mapbox{background:var(--sea);border-radius:14px;overflow:hidden;border:1px solid var(--line);position:relative}
+.mapbox svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted);margin:8px 2px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.note{font-size:.78rem;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.row:hover{border-color:var(--landline)}
+.row .nm{font-weight:600;min-width:0}
+.row .meta{font-size:.78rem;color:var(--muted)}
+.row .mw{font-family:var(--mono);font-size:.85rem;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.pill{display:inline-block;font-size:.68rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;color:#fff}
+.p-op{background:var(--ok)}.p-con{background:var(--con)}.p-plan{background:var(--plan)}
+h2{font-family:var(--display);font-weight:600;font-size:1.35rem;margin:22px 0 8px}
+h3{font-size:1rem;margin:0 0 4px}
+.firm{display:grid;gap:4px}
+.firm .projs{font-size:.82rem;color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.links a,.btn{font-size:.8rem;font-weight:600;color:var(--wind);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:var(--surface);cursor:pointer;font-family:var(--body)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;font-size:.85rem}
+.bar .track{height:16px;background:var(--chip);border-radius:4px;display:flex;overflow:hidden}
+.bar .track span{display:block;height:100%}
+.bar .v{font-family:var(--mono);font-size:.8rem;text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:420px){.bar{grid-template-columns:84px 1fr 58px}}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 24px #0003;max-height:75vh;overflow:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:14px;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet .in{max-width:820px;margin:0 auto}
+.sheet dl{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:.88rem;margin:10px 0}
+.sheet dt{color:var(--muted)}
+.sheet dd{margin:0;min-width:0}
+.close{float:right;border:0;background:var(--chip);color:var(--ink);border-radius:999px;width:32px;height:32px;font-size:1.1rem;cursor:pointer}
+.steps{display:grid;gap:10px;counter-reset:s}
+.steps .card{position:relative;padding-left:44px}
+.steps .card::before{counter-increment:s;content:counter(s);position:absolute;left:12px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--wind);color:var(--surface);font:600 .8rem var(--mono);display:grid;place-items:center}
+.copy{font-family:var(--mono);user-select:all}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+.tscroll{overflow-x:auto}
+svg text{font-family:var(--body)}
+@media (prefers-reduced-motion:no-preference){.mk{transition:r .15s}}
+</style>
+</head><body>
+
+<header class="top"><div class="in">
+  <h1>Çanakkale RES · GES Atlası</h1>
+  <p class="sub">Rüzgâr ve güneş santralleri, yatırımcılar, ana firmalar · 12 ilçe · Aralık 2026 derlemesi</p>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-v="harita" aria-selected="true">Harita</button>
+    <button role="tab" data-v="liste" aria-selected="false">Santraller</button>
+    <button role="tab" data-v="firmalar" aria-selected="false">Ana firmalar</button>
+    <button role="tab" data-v="grafik" aria-selected="false">Grafikler</button>
+    <button role="tab" data-v="ilceler" aria-selected="false">İlçeler</button>
+    <button role="tab" data-v="ulasim" aria-selected="false">Nasıl ulaşılır</button>
+  </nav>
+</div></header>
+
+<div class="wrap">
+  <div class="kpis" id="kpis"></div>
+  <div class="filters">
+    <div class="seg" id="fType"><button data-k="all" class="on">Tümü</button><button data-k="RES">Rüzgâr</button><button data-k="GES">Güneş</button></div>
+    <div class="seg" id="fStat"><button data-k="all" class="on">Her durum</button><button data-k="op">İşletmede</button><button data-k="con">Yapım / artış</button><button data-k="plan">Planlanan</button></div>
+    <select id="fIlce" aria-label="İlçe"><option value="all">Tüm ilçeler</option></select>
+  </div>
+
+  <section id="v-harita">
+    <div class="mapbox"><svg id="map" viewBox="0 0 600 500" role="img" aria-label="Çanakkale şematik santral haritası"></svg></div>
+    <div class="legend">
+      <span><i style="background:var(--wind)"></i>Rüzgâr (RES)</span>
+      <span><i style="background:var(--sun)"></i>Güneş (GES)</span>
+      <span><i style="background:transparent;border:2px dashed var(--plan)"></i>Planlanan</span>
+      <span><i style="background:transparent;border:2px solid var(--con)"></i>Yapım / kapasite artışı</span>
+      <span>Daire boyutu = MW</span>
+    </div>
+    <p class="note">Harita şematiktir; konumlar köy/ilçe düzeyinde yaklaşıktır. Bir noktaya dokunun, ayrıntıda gerçek haritada açma bağlantısı var.</p>
+  </section>
+
+  <section id="v-liste" hidden><div class="list" id="list"></div></section>
+  <section id="v-firmalar" hidden><p class="note">Ana firmaya göre gruplanmış (filtreler geçerli). Proje şirketi → bağlı olduğu grup.</p><div class="list" id="firms"></div></section>
+  <section id="v-grafik" hidden>
+    <h2>İlçelere göre kurulu güç (MW)</h2><div class="bars" id="chIlce"></div>
+    <div class="legend"><span><i style="background:var(--ok)"></i>İşletmede</span><span><i style="background:var(--con)"></i>Yapım/artış</span><span><i style="background:var(--plan)"></i>Planlanan</span></div>
+    <h2>Ana firmalara göre (ilk 12, MW)</h2><div class="bars" id="chFirm"></div>
+    <h2>Kaynak türüne göre (MW)</h2><div class="bars" id="chType"></div>
+  </section>
+  <section id="v-ilceler" hidden><div class="tscroll card"><table id="tIlce"></table></div>
+    <p class="note">Eceabat'ta kayıtlı büyük ölçekli RES/GES bulunamadı; Saros Körfezi deniz üstü rüzgâr adayı alanı ilçeye komşudur.</p></section>
+
+  <section id="v-ulasim" hidden>
+    <h2>Yatırımcılara ve bilgilere ulaşma yolları</h2>
+    <div class="steps">
+      <div class="card"><h3>Firmanın kendi sitesi ve santral iletişim hattı</h3><p class="note">Büyük gruplar (Enerjisa Üretim, Borusan EnBW, Akfen) santral bazında sayfa yayımlıyor. Örnek: Borusan EnBW Saros RES halkla ilişkiler hattı <span class="copy">0 286 207 12 64</span>. Her firma kartında "Firmayı ara" bağlantısı var.</p></div>
+      <div class="card"><h3>KAP (Kamuyu Aydınlatma Platformu)</h3><p class="note">Borsada işlem gören firmalar (Akfen Yenilenebilir AKFYE, Mogan Enerji, Doğanlar Mobilya vb.) yatırım kararlarını, adreslerini ve santral listelerini KAP'ta açıklar.</p><div class="links"><a href="https://www.kap.org.tr" target="_blank" rel="noopener">kap.org.tr</a></div></div>
+      <div class="card"><h3>ÇED duyuruları: yeni yatırımcıları ilk burada görürsünüz</h3><p class="note">Çanakkale Çevre, Şehircilik ve İklim Değişikliği İl Müdürlüğü "ÇED Olumlu / Gerekli Değildir" kararlarını firma adı, köy ve MW ile yayımlar. Planlanan projelerin çoğu buradan çıkar.</p><div class="links"><a href="https://canakkale.csb.gov.tr" target="_blank" rel="noopener">canakkale.csb.gov.tr</a><a href="https://eced-duyuru.csb.gov.tr" target="_blank" rel="noopener">ÇED duyuru portalı</a></div></div>
+      <div class="card"><h3>EPDK lisans ve ön lisans kayıtları</h3><p class="note">Lisanslı santrallerin tüzel kişi adı, lisans no ve kurulu gücü EPDK lisans sorgusunda. Proje şirketinin unvanıyla Ticaret Sicili Gazetesi'nden ortak ve adres bulunur.</p><div class="links"><a href="https://www.epdk.gov.tr" target="_blank" rel="noopener">epdk.gov.tr</a><a href="https://www.ticaretsicil.gov.tr" target="_blank" rel="noopener">ticaretsicil.gov.tr</a></div></div>
+      <div class="card"><h3>Yerel kurumlar</h3><p class="note">Çanakkale TSO ve Biga TSO üye kayıtları, köy muhtarlıkları (türbin sahası arazi kiraları), ilçe belediyeleri (belediye GES'leri) ve Güney Marmara Kalkınma Ajansı yerel temas noktalarıdır.</p></div>
+      <div class="card"><h3>Kapasite durumu (yeni GES düşünenler için)</h3><p class="note">TEİAŞ'ın 1 Ekim 2026 duyurusuna göre Çanakkale'de lisanssız GES için kalan dağıtım kapasitesi yalnızca ~6,36 MWe; Güney Marmara iletim bölgesinde kalan iletim kapasitesi 0 MWe. Yeni arazi GES'i bu yüzden çoğunlukla hibrit (mevcut RES sahasına ek) olarak geliyor.</p></div>
+    </div>
+    <h2>Kaynaklar</h2>
+    <div class="links" id="srcs"></div>
+    <p class="note" style="margin-top:12px">Bilgiler kamuya açık kaynaklardan derlenmiştir; MW değerleri kaynaklara göre farklılık gösterebilir. Yatırım kararından önce EPDK ve ÇED kayıtlarıyla doğrulayın.</p>
+  </section>
+</div>
+
+<div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
+
+<script>
+const IL=["Merkez","Gelibolu","Eceabat","Lapseki","Biga","Çan","Yenice","Bayramiç","Ezine","Ayvacık","Bozcaada","Gökçeada","Deniz (YEKA adayı)"];
+const IC={Merkez:[40.06,26.45],Gelibolu:[40.42,26.70],Eceabat:[40.17,26.33],Lapseki:[40.33,26.74],Biga:[40.20,27.20],"Çan":[40.03,27.05],Yenice:[39.90,27.27],"Bayramiç":[39.81,26.63],Ezine:[39.78,26.34],"Ayvacık":[39.60,26.42],Bozcaada:[39.83,26.05],"Gökçeada":[40.19,25.86]};
+// [ad, tür, durum, ilçe, MW, proje şirketi, ana firma, lat, lon, not]
+const P=[
+["Gülpınar RES","RES","op","Merkez",148.8,"Yelen-Gülpınar Enerji","ERN Holding / Yıldızlar Grup",39.979,26.447,"İlk faz 2020 (35 MW), 2. faz 2024. Hedef toplam 194 MW. Denizgöründü mevkii. Grubun Ayvacık'ta büyük RES portföyü de var."],
+["Saros RES","RES","op","Çan",138,"Borusan EnBW Enerji","Borusan EnBW (Borusan Holding %50 + EnBW %50)",40.08,26.93,"GE Cypress türbinleri, ~530 GWh/yıl. Kaynaklarda ilçe Çan/Gelibolu olarak farklı geçiyor. Halkla ilişkiler: 0 286 207 12 64."],
+["Saros Hibrit GES","GES","con","Çan",94,"Borusan EnBW Enerji","Borusan EnBW (Borusan Holding %50 + EnBW %50)",40.09,26.96,"Saros RES'in yardımcı kaynak GES'i; Türkiye'nin en büyük RES-GES hibritlerinden biri olacak."],
+["Üçpınar RES","RES","op","Lapseki",121.8,"Derbent Enerji","Akfen Yenilenebilir Enerji (Akfen Holding)",40.30,26.82,"2019; kapasite artışı Haziran 2025. Adres: Üçpınar Köyü 116/1, Lapseki."],
+["Üçpınar Hibrit GES","GES","op","Lapseki",39.9,"Derbent Enerji","Akfen Yenilenebilir Enerji (Akfen Holding)",40.31,26.84,"Şubat-Mart 2025'te tamamen devrede."],
+["Üçpınar EDT RES","RES","plan","Lapseki",50,"(EPDK ön lisans)","Akfen Yenilenebilir Enerji (Akfen Holding) — doğrulanmalı",40.29,26.79,"Depolamalı RES ön lisansı (Enerji Atlası)."],
+["Hasanoba RES","RES","op","Merkez",80.5,"Kovancı Enerji","Akfen Yenilenebilir Enerji (Akfen Holding)",40.05,26.31,"Erenköy. 51 MW'tan Ekim-Kasım 2025 artışlarla 80,5 MW."],
+["Hasanoba Hibrit GES","GES","op","Merkez",8.4,"Kovancı Enerji","Akfen Yenilenebilir Enerji (Akfen Holding)",40.04,26.30,"Şubat 2025'te devrede."],
+["Kocalar RES","RES","op","Merkez",60.1,"Isıder Enerji","Akfen Yenilenebilir Enerji (Akfen Holding)",40.01,26.60,"Çamyayla Köyü. 26 Aralık 2025'te kapasite artışı tamamlandı."],
+["Kocalar Hibrit GES","GES","op","Merkez",4.95,"Isıder Enerji","Akfen Yenilenebilir Enerji (Akfen Holding)",40.00,26.62,"Mayıs 2025'te devrede."],
+["Maslaktepe RES","RES","op","Gelibolu",68,"Eni Enerji İnşaat","Eni Enerji",40.48,26.76,"Bazı kaynaklarda 80,2 MW'a artış."],
+["Çamseki RES","RES","op","Ezine",63,"Alize Enerji","Demirer Enerji (Demirer Holding)",39.74,26.24,""],
+["İntepe (Anemon) RES","RES","op","Merkez",56,"Anemon Enerji","Demirer Enerji (Demirer Holding)",40.03,26.34,""],
+["Bozcaada RES (BORES)","RES","op","Bozcaada",10.2,"Bozcaada Enerji Santrali A.Ş.","Demirer Enerji (Demirer Holding)",39.82,26.00,"Türkiye'nin ilk RES'lerinden."],
+["İÇDAŞ Biga RES","RES","op","Biga",60,"İÇDAŞ Çelik Enerji","İÇDAŞ (İÇDAŞ Holding)",40.36,27.18,""],
+["Gazi 9 RES","RES","op","Bayramiç",51,"Sanko Enerji","Sanko Holding",39.86,26.70,"GE Cypress, ~230 GWh/yıl."],
+["Koru RES","RES","op","Lapseki",50,"Fuatres Elektrik","Borusan EnBW (Borusan Holding %50 + EnBW %50)",40.27,26.62,""],
+["Yeniköy RES","RES","op","Gelibolu",48,"Mutlu Gelibolu Elektrik","Mutlu Gelibolu Elektrik Üretim Yat.",40.52,26.86,"Bazı kaynaklarda 54,2 MW. Yaylalar mevkii."],
+["Gelibolu RES","RES","con","Lapseki",36.1,"Sone Enerji Yatırım","Sone Enerji",40.27,26.95,"30 MW işletmede; 36,1 MWe'ye artış için ÇED Olumlu (Temmuz 2025). Çamyurt-Dumanlı-Beyçayır."],
+["Çanakkale RES","RES","op","Ezine",29.9,"Enerjisa Üretim","Enerjisa Üretim (Sabancı Holding + E.ON)",39.72,26.30,"Mahmudiye, 13 türbin, 2011."],
+["Çanakkale Hibrit GES","GES","op","Ezine",3.03,"Enerjisa Üretim","Enerjisa Üretim (Sabancı Holding + E.ON)",39.71,26.32,"2022."],
+["Harmancık RES","RES","op","Merkez",42,"Enerjisa Üretim","Enerjisa Üretim (Sabancı Holding + E.ON)",39.98,26.54,"YEKA RES-2, 2024."],
+["Ovacık RES","RES","op","Bayramiç",54.6,"Enerjisa Üretim","Enerjisa Üretim (Sabancı Holding + E.ON)",39.77,26.76,"YEKA RES-2, 2024."],
+["Armutçuk RES","RES","op","Yenice",84,"Enerjisa Üretim","Enerjisa Üretim (Sabancı Holding + E.ON)",39.96,27.36,"YEKA RES-2 kapsamında; Enerjisa portföyünde işletmede listeleniyor."],
+["Ihlamur RES","RES","op","Yenice",75,"Enerjisa Üretim","Enerjisa Üretim (Sabancı Holding + E.ON)",39.86,27.42,"2026'da devrede; Balıkesir sınırı. Çanakkale YEKA bağlantı bölgesi tamamlandı (Eylül 2026)."],
+["Sares RES","RES","op","Ezine",28,"Garet Enerji","Gama Enerji",39.80,26.20,""],
+["Sares/Garet Hibrit GES","GES","plan","Ezine",18.75,"Garet Enerji","Gama Enerji",39.81,26.22,"~169 milyon TL, 27.985 panel, 219 bin m². İnşaat süresi 30 ay."],
+["Ayes Yeniköy RES","RES","op","Gelibolu",15,"Ayes Elektrik Üretim","Ayes Elektrik",40.54,26.81,""],
+["Burgaz RES","RES","op","Gelibolu",15,"Doğal Enerji Elektrik","Yeniden Enerji / Polat Enerji",40.45,26.62,""],
+["Ilgardere RES","RES","con","Ayvacık",40,"Or Enerji","Or Enerji",39.61,26.55,"10 MW işletmede; 40 MWe'ye artış projesi davalı (Kazdağı Derneği, 2026)."],
+["Ayvacık Seyit Onbaşı RES","RES","op","Ayvacık",10,"Mogan Enerji","Mogan Enerji Yatırım Holding",39.56,26.30,"Borsada işlem görüyor (KAP)."],
+["Ayvacık Gelibolu RES","RES","op","Ayvacık",8.75,"Yelen-Gelibolu Enerji","Yelen-Gelibolu Enerji",39.63,26.45,""],
+["G RES","RES","op","Gelibolu",5,"Bahar Enerji Elektrik","Bahar Enerji",40.40,26.73,""],
+["Çahan + Gökçe RES","RES","op","Gökçeada",1.8,"Lisanssız","Çeşitli",40.20,25.90,"İki küçük lisanssız tesis (0,9+0,9 MW)."],
+["Kıvam Gıda RES","RES","op","Ezine",0.5,"Kıvam Gıda","Kıvam Gıda",39.79,26.36,"Öz tüketim."],
+["Merge RES + Depolama","RES","plan","Bayramiç",22.5,"Merge İnşaat Enerji Müh.","Merge İnşaat",39.92,26.58,"4 türbin, 30 MWh depolama. Salihler (Merkez) – Gökçeiçi (Bayramiç). ÇED Olumlu, 24 Ekim 2026. Ayrıca Merge 1-2-3 ön lisansları."],
+["Karaibrahimler RES","RES","plan","Bayramiç",5.4,"Kaltun Madencilik","Kaltun Madencilik",39.74,26.86,"1 türbin; ÇED Olumlu Temmuz 2025."],
+["Çamlıca RES","RES","plan","Ezine",100,"İnovatif Enerji","İnovatif Enerji",39.70,26.42,"Ön lisans."],
+["Köseler RES","RES","plan","Ayvacık",71,"PNE Wind","PNE AG (Almanya)",39.66,26.62,"Ön lisans; ilçe kaynakta belirtilmemiş, konum tahmini."],
+["Ayça RES","RES","plan","Ezine",40,"Yakın Yenilenebilir Enerji","Yakın Yenilenebilir Enerji",39.76,26.46,"Ön lisans; ilçe kaynakta belirtilmemiş."],
+["Dağahmetçe RES","RES","plan","Bayramiç",40,"(ön lisans)","Bilinmiyor",39.70,26.66,"Ön lisans."],
+["Güneyli RES","RES","plan","Bayramiç",32,"Yel Elektrik Üretim","Yel Elektrik",39.89,26.80,"Ön lisans."],
+["Gökçeada RES","RES","plan","Gökçeada",24,"(ön lisans)","Bilinmiyor",40.16,25.80,"Ön lisans."],
+["Şadıllı RES ilave","RES","plan","Gelibolu",33,"Canres Elektrik","Canres Elektrik",40.60,26.95,"Mevcut tesise 6 türbin ilavesi için imar planı (Ocak 2026); Malkara sınırı."],
+["Çamköy RES","RES","plan","Çan",0,"(UİP aşaması)","Bilinmiyor",40.06,27.10,"Uygulama imar planı Aralık 2025; güç açıklanmadı."],
+["Selin 4 RES","RES","plan","Lapseki",10,"Selin 4 Enerji","Selin 4 Enerji",40.33,26.78,"Üretim lisansı."],
+["Gönen RES","RES","plan","Yenice",9.9,"Balay Enerji","Balay Enerji",39.99,27.30,"Üretim lisansı."],
+["Yeldeğirmeni RES","RES","plan","Bayramiç",5,"Merkom Enerji","Merkom Enerji",39.83,26.55,"Üretim lisansı."],
+["Keremres RES","RES","plan","Bayramiç",3.8,"Keremres Elektrik","Keremres Elektrik",39.79,26.68,"Üretim lisansı."],
+["Küçük lisanssız RES'ler","RES","con","Lapseki",4.0,"Lapseki Bld., Nilüfer Bld., BHT, Gelibolu Enerji","Belediyeler ve KOBİ'ler",40.35,26.70,"Lapseki Bld. 0,5 · Nilüfer Bld. 0,9 · BHT 0,8 · Gelibolu 1-2 1,8 MW (yapım aşaması)."],
+["Yeşil + Kumburun RES","RES","con","Ezine",3.81,"1A Elektrik, Helyum Enerji","Çeşitli",39.83,26.28,"Yapım aşaması."],
+["Tezyaparlar RES","RES","con","Çan",2,"—","Bilinmiyor",40.00,27.02,"Yapım aşaması."],
+["Doğanlar Mobilya GES","GES","op","Biga",2,"Doğanlar Mobilya","Doğanlar Mobilya Grubu",40.22,27.27,"2.992 kWp devrede; 4.542 kWp hedef, ek kapasite TM kapasitesi açılınca."],
+["Lapseki Belediyesi GES","GES","con","Lapseki",0,"Lapseki Belediyesi","Lapseki Belediyesi",40.34,26.69,"~40 milyon TL; ~35 ayda amorti hedefi. Güç açıklanmadı."],
+["Ezine Belediyesi GES","GES","con","Ezine",0,"Ezine Belediyesi","Ezine Belediyesi (İlbank / Dünya Bankası)",39.79,26.33,"Danişment Mah., 14.387 m². Sürdürülebilir Şehirler Projesi."],
+["Çanakkale TSO çatı GES","GES","op","Merkez",0.1,"Çanakkale TSO","Çanakkale TSO",40.15,26.41,"100 kW çatı sistemi."],
+["Saros Körfezi deniz üstü RES","RES","plan","Deniz (YEKA adayı)",0,"ETKB YEKA adayı","Kamu (Enerji Bakanlığı)",40.52,26.35,"Ekim 2026: ilk deniz üstü YEKA aday alanlarından. 2035 hedefi 5 GW (ülke geneli)."],
+["Gökçeada açığı deniz üstü RES","RES","plan","Deniz (YEKA adayı)",0,"ETKB YEKA adayı","Kamu (Enerji Bakanlığı)",40.33,25.70,"Deniz üstü YEKA aday alanı."],
+["Bozcaada açığı deniz üstü RES","RES","plan","Deniz (YEKA adayı)",0,"ETKB YEKA adayı","Kamu (Enerji Bakanlığı)",39.68,25.95,"Deniz üstü YEKA aday alanı."]
+].map((a,i)=>({id:i,ad:a[0],t:a[1],s:a[2],il:a[3],mw:a[4],sir:a[5],ana:a[6],lat:a[7],lon:a[8],not:a[9]}));
+
+const SITES={"Enerjisa Üretim":"https://www.enerjisauretim.com.tr","Borusan EnBW":"https://www.borusanenbw.com.tr","Akfen Yenilenebilir":"https://www.akfen.com.tr","Mogan Enerji":"https://mogan.com.tr"};
+const SRC=[["Enerji Atlası – Çanakkale RES","https://www.enerjiatlasi.com/ruzgar-enerjisi-haritasi/canakkale"],["Enerjisa Üretim RES portföyü","https://www.enerjisauretim.com.tr/enerji-uretimi/ruzgar-santrallerimiz/"],["Akfen yenilenebilir portföy","https://www.akfen.com.tr/renewable"],["Borusan EnBW Saros RES","https://www.borusanenbw.com.tr/en/energy-power-plants/wind-energy/saros-wpp"],["RİTM – izlenen RES'ler","https://ritm.enerji.gov.tr/news/res.php"],["Merge RES ÇED kararı","https://yesilhaber.net/merge-res-canakkale-30-mwh-depolama-ced-karari/"],["ÇED sonuçları Temmuz 2025","https://insaattedarik.com.tr/enerji/enerji-projeleri-ced-sonuclari-temmuz-2025/"],["Kocalar RES 60,1 MW","https://www.enerjibulteni.com/2026/04/06/akfen-yenilenebilir-enerji-kocalar-reste-gucunu-artirdi/"],["Gülpınar RES","https://www.milliyet.com.tr/ekonomi/milliyet-enerji/1-milyon-kisinin-yillik-enerji-ihtiyacini-karsilayacak-250-milyon-avroluk-yatirim-7061670"],["Garet Enerji hibrit GES","https://www.enerjigunlugu.net/garet-enerjiden-canakkaleye-gunes-santrali-68090h.htm"],["Ilgardere RES davası","https://www.haberler.com/guncel/canakkale-de-ilgardere-res-projesi-kapasite-19578659-haberi/"],["Deniz üstü RES adayları","https://www.evrensel.net/haber/6002832/daglar-tepeler-ovalar-doldu-sira-denizlere-geldi-kuzey-ege-de-deniz-ustunde-res-yapilmasi-icin-calisma-baslatildi"],["Ezine Belediyesi GES","https://www.engundem.com/ezine-belediyesi-ges-projesiyle-kendi-elektrigini-uretecek-3267.html"],["Lapseki Belediyesi GES","https://www.bogazgazetesi.com.tr/canakkalede-40-milyon-tllik-dev-yatirim"],["Doğanlar Mobilya Biga GES","https://www.gaphaberleri.com/haber/224472/doganlar-mobilyanin-ges-yatirimi.html"],["Çanakkale GES kalan kapasite","https://kapasite.azimutsolarenerji.com.tr/canakkale"],["Bayçöl: YEKA Çanakkale tamamlandı","https://www.enerjigunlugu.net/service/amp/baycol-ruzgar-ekipman-fabrikalari-ihracat-merkezi-haline-geldi-69954h.htm"]];
+
+const ST={op:"İşletmede",con:"Yapım / artış",plan:"Planlanan"};
+const F={t:"all",s:"all",il:"all"};
+const $=s=>document.querySelector(s);
+const fmt=n=>n?n.toLocaleString("tr-TR",{maximumFractionDigits:1}):"—";
+const col=t=>t==="GES"?"var(--sun)":"var(--wind)";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const parent=p=>p.ana.split(" (")[0].split(" — ")[0];
+const vis=()=>P.filter(p=>(F.t==="all"||p.t===F.t)&&(F.s==="all"||p.s===F.s)&&(F.il==="all"||p.il===F.il));
+const gmap=p=>`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`;
+const gsearch=q=>`https://www.google.com/search?q=${encodeURIComponent(q)}`;
+
+IL.forEach(i=>$("#fIlce").insertAdjacentHTML("beforeend",`<option>${i}</option>`));
+
+// projection
+const X=lon=>(lon-25.55)/(27.65-25.55)*600, Y=lat=>(40.72-lat)/(40.72-39.40)*500;
+const poly=pts=>pts.map(([la,lo],i)=>(i?"L":"M")+X(lo).toFixed(1)+","+Y(la).toFixed(1)).join("")+"Z";
+const LAND_N=[[40.72,26.55],[40.72,27.60],[40.62,27.00],[40.60,26.88],[40.50,26.75],[40.41,26.67],[40.30,26.55],[40.18,26.37],[40.05,26.19],[40.12,26.23],[40.23,26.25],[40.33,26.37],[40.45,26.55],[40.56,26.62],[40.64,26.55]];
+const LAND_S=[[40.33,26.70],[40.38,26.78],[40.42,26.98],[40.43,27.15],[40.42,27.30],[40.40,27.50],[40.40,27.65],[39.40,27.65],[39.55,26.95],[39.57,26.70],[39.53,26.50],[39.49,26.25],[39.48,26.07],[39.58,26.12],[39.72,26.15],[39.85,26.15],[39.98,26.17],[40.03,26.22],[40.10,26.37],[40.15,26.40],[40.23,26.55],[40.30,26.64]];
+function drawMap(){
+  const v=vis(), svg=$("#map");
+  let h=`<path d="${poly(LAND_N)}" fill="var(--land)" stroke="var(--landline)" stroke-width="1.2"/>`;
+  h+=`<path d="${poly(LAND_S)}" fill="var(--land)" stroke="var(--landline)" stroke-width="1.2"/>`;
+  h+=`<ellipse cx="${X(25.87)}" cy="${Y(40.18)}" rx="26" ry="10" fill="var(--land)" stroke="var(--landline)"/>`;
+  h+=`<ellipse cx="${X(26.04)}" cy="${Y(39.83)}" rx="10" ry="7" fill="var(--land)" stroke="var(--landline)"/>`;
+  h+=`<rect x="0" y="0" width="600" height="18" fill="var(--landline)" opacity=".25"/><text x="300" y="13" text-anchor="middle" font-size="10" fill="var(--muted)">TEKİRDAĞ / EDİRNE</text>`;
+  h+=`<text x="590" y="250" text-anchor="end" font-size="10" fill="var(--muted)" transform="rotate(-90 590 250)">BALIKESİR</text>`;
+  h+=`<text x="${X(26.95)}" y="${Y(40.52)}" font-size="10" fill="var(--muted)" font-style="italic">Marmara Denizi</text><text x="${X(25.65)}" y="${Y(39.6)}" font-size="10" fill="var(--muted)" font-style="italic">Ege Denizi</text><text x="${X(26.2)}" y="${Y(40.55)}" font-size="10" fill="var(--muted)" font-style="italic">Saros Körfezi</text>`;
+  Object.entries(IC).forEach(([n,[la,lo]])=>{h+=`<text x="${X(lo)}" y="${Y(la)}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--muted)" opacity=".75" style="letter-spacing:.06em">${n.toUpperCase()}</text>`});
+  [...v].sort((a,b)=>b.mw-a.mw).forEach(p=>{
+    const r=Math.max(4,Math.sqrt(p.mw||1)*1.35), x=X(p.lon), y=Y(p.lat), c=col(p.t);
+    const st=p.s==="op"?`fill="${c}" fill-opacity=".8" stroke="var(--surface)" stroke-width="1.2"`:p.s==="con"?`fill="${c}" fill-opacity=".35" stroke="var(--con)" stroke-width="2"`:`fill="${c}" fill-opacity=".15" stroke="var(--plan)" stroke-width="1.8" stroke-dasharray="3 2"`;
+    h+=`<circle class="mk" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" ${st} data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.ad)}" style="cursor:pointer"><title>${esc(p.ad)} · ${fmt(p.mw)} MW</title></circle>`;
+  });
+  svg.innerHTML=h;
+}
+function kpis(){
+  const v=vis(),sum=f=>v.filter(f).reduce((a,p)=>a+p.mw,0);
+  const firms=new Set(v.map(parent)).size;
+  $("#kpis").innerHTML=[[fmt(sum(p=>p.s==="op"))+" MW","İşletmede"],[fmt(sum(p=>p.s!=="op"))+" MW","Yapım + planlanan"],[v.length,"Santral / proje"],[firms,"Ana firma / kurum"]].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
+}
+function rowHTML(p){return `<button class="row" data-id="${p.id}"><span class="dot" style="background:${col(p.t)}"></span><span style="min-width:0"><span class="nm">${esc(p.ad)}</span><br><span class="meta">${esc(p.il)} · ${esc(p.sir)} · <span class="pill p-${p.s}">${ST[p.s]}</span></span></span><span class="mw">${fmt(p.mw)} MW</span></button>`}
+function list(){const v=vis().sort((a,b)=>b.mw-a.mw);$("#list").innerHTML=v.length?v.map(rowHTML).join(""):`<p class="note">Bu filtrede kayıt yok.</p>`}
+function firms(){
+  const g={};vis().forEach(p=>{(g[parent(p)] ||= []).push(p)});
+  const arr=Object.entries(g).sort((a,b)=>b[1].reduce((s,p)=>s+p.mw,0)-a[1].reduce((s,p)=>s+p.mw,0));
+  $("#firms").innerHTML=arr.map(([n,ps])=>{
+    const tot=ps.reduce((s,p)=>s+p.mw,0), full=ps[0].ana, site=Object.entries(SITES).find(([k])=>n.startsWith(k));
+    const subs=[...new Set(ps.map(p=>p.sir))].join(", ");
+    return `<div class="card firm"><div style="display:flex;justify-content:space-between;gap:8px"><h3 style="min-width:0">${esc(full)}</h3><span class="mw" style="font-family:var(--mono)">${fmt(tot)} MW</span></div>
+    <div class="projs">Proje şirketleri: ${esc(subs)}</div>
+    <div class="projs">${ps.map(p=>`${esc(p.ad)} (${esc(p.il)}, ${ST[p.s].toLowerCase()})`).join(" · ")}</div>
+    <div class="links">${site?`<a href="${site[1]}" target="_blank" rel="noopener">Web sitesi</a>`:""}<a href="${gsearch(n+" iletişim")}" target="_blank" rel="noopener">Firmayı ara</a><a href="${gsearch(subs.split(",")[0]+" ticaret sicil")}" target="_blank" rel="noopener">Sicil kaydı ara</a></div></div>`}).join("");
+}
+function bars(el,rows,max){
+  $(el).innerHTML=rows.map(r=>`<div class="bar"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.n)}">${esc(r.n)}</span><div class="track">${r.parts.map(([v,c])=>`<span style="width:${(v/max*100).toFixed(2)}%;background:${c}"></span>`).join("")}</div><span class="v">${fmt(r.parts.reduce((a,[v])=>a+v,0))}</span></div>`).join("");
+}
+function charts(){
+  const v=vis(),C={op:"var(--ok)",con:"var(--con)",plan:"var(--plan)"};
+  const by=(key)=>{const g={};v.forEach(p=>{const k=key(p);g[k] ||= {op:0,con:0,plan:0};g[k][p.s]+=p.mw});return Object.entries(g).map(([n,o])=>({n,parts:["op","con","plan"].map(s=>[o[s],C[s]]),tot:o.op+o.con+o.plan})).sort((a,b)=>b.tot-a.tot)};
+  const a=by(p=>p.il), m1=Math.max(1,...a.map(r=>r.tot)); bars("#chIlce",a,m1);
+  const b=by(parent).slice(0,12), m2=Math.max(1,...b.map(r=>r.tot)); bars("#chFirm",b,m2);
+  const t=["RES","GES"].map(k=>({n:k==="RES"?"Rüzgâr":"Güneş",parts:[[v.filter(p=>p.t===k).reduce((s,p)=>s+p.mw,0),col(k)]]})); bars("#chType",t,Math.max(1,...t.map(r=>r.parts[0][0])));
+}
+function ilceTable(){
+  const rows=IL.map(i=>{const ps=P.filter(p=>p.il===i);const s=k=>ps.filter(p=>p.s===k).reduce((a,p)=>a+p.mw,0);
+    return `<tr><td><b>${i}</b></td><td>${ps.filter(p=>p.t==="RES").length}</td><td>${ps.filter(p=>p.t==="GES").length}</td><td style="font-family:var(--mono)">${fmt(s("op"))}</td><td style="font-family:var(--mono)">${fmt(s("con")+s("plan"))}</td><td>${[...new Set(ps.map(parent))].slice(0,4).map(esc).join(", ")||"—"}</td></tr>`}).join("");
+  $("#tIlce").innerHTML=`<thead><tr><th>İlçe</th><th>RES</th><th>GES</th><th>İşletmede MW</th><th>Gelecek MW</th><th>Başlıca firmalar</th></tr></thead><tbody>${rows}</tbody>`;
+}
+function open(id){
+  const p=P[id];
+  $("#sheetIn").innerHTML=`<button class="close" aria-label="Kapat" id="cls">×</button><span class="pill p-${p.s}">${ST[p.s]}</span> <span class="pill" style="background:${col(p.t)}">${p.t==="GES"?"Güneş":"Rüzgâr"}</span>
+  <h2 style="margin:8px 0 0">${esc(p.ad)}</h2>
+  <dl><dt>İlçe</dt><dd>${esc(p.il)}</dd><dt>Kurulu güç</dt><dd>${fmt(p.mw)} MW</dd><dt>Proje şirketi</dt><dd>${esc(p.sir)}</dd><dt>Ana firma</dt><dd>${esc(p.ana)}</dd>${p.not?`<dt>Not</dt><dd>${esc(p.not)}</dd>`:""}<dt>Konum</dt><dd class="copy">${p.lat.toFixed(3)}, ${p.lon.toFixed(3)} (yaklaşık)</dd></dl>
+  <div class="links"><a href="${gmap(p)}" target="_blank" rel="noopener">Google Haritalar'da aç</a><a href="${gsearch(p.ad+" Çanakkale")}" target="_blank" rel="noopener">Haberleri ara</a><a href="${gsearch(parent(p)+" iletişim")}" target="_blank" rel="noopener">Firma iletişimi</a></div>`;
+  $("#sheet").hidden=false; $("#cls").onclick=()=>$("#sheet").hidden=true; $("#cls").focus();
+}
+function render(){kpis();drawMap();list();firms();charts()}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-id]");if(el&&!el.closest("#sheet"))open(+el.dataset.id)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#sheet").hidden=true;if(e.key==="Enter"&&e.target.matches("circle[data-id]"))open(+e.target.dataset.id)});
+[["#fType","t"],["#fStat","s"]].forEach(([s,k])=>$(s).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$(s).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));F[k]=b.dataset.k;render()}));
+$("#fIlce").addEventListener("change",e=>{F.il=e.target.value;render()});
+document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("nav.tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  document.querySelectorAll("section[id^=v-]").forEach(s=>s.hidden=s.id!=="v-"+b.dataset.v);
+  try{localStorage.setItem("tab",b.dataset.v)}catch(_){}
+}));
+$("#srcs").innerHTML=SRC.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join("");
+ilceTable();render();
+try{const t=localStorage.getItem("tab");if(t)document.querySelector(`nav.tabs button[data-v="${t}"]`)?.click()}catch(_){}
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
+</body></html>
