@@ -88,6 +88,23 @@ th{color:var(--muted);font-weight:600;font-size:.75rem;text-transform:uppercase;
 svg text{font-family:var(--body)}
 
 .bar .track span{transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.hero{position:relative;margin-top:16px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--sea)}
+.hero canvas{display:block;width:100%;height:170px}
+.hero .ov{position:absolute;left:10px;right:10px;bottom:8px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;pointer-events:none}
+.hero .live{flex:0 1 auto}
+.hero .live{background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:10px;padding:6px 10px;min-width:0}
+.hero .live b{font-family:var(--mono);font-size:.95rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hero .live small{display:block;font-size:.6rem;white-space:nowrap;color:var(--muted);letter-spacing:.03em}
+.hero .dotlive{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
+.splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg);transition:opacity .5s ease,visibility .5s}
+.splash.out{opacity:0;visibility:hidden}
+.splash .c{text-align:center}
+.splash h2{margin:10px 0 0;font-size:1.8rem}
+.splash p{margin:4px 0 0;color:var(--muted);font-size:.85rem}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.18;transform:scale(0);pointer-events:none;animation:rip .55s ease-out forwards}
+@keyframes rip{to{transform:scale(2.6);opacity:0}}
+.row,.seg button,nav.tabs button,.links a{position:relative;overflow:hidden}
+.sib line{stroke-width:1.6;stroke-dasharray:4 4;fill:none}
 .logo{display:inline-block;width:30px;height:30px;vertical-align:-4px;margin-right:6px}
 .wind path{fill:none;stroke:var(--surface);stroke-width:1.4;stroke-linecap:round;opacity:.55;stroke-dasharray:28 140}
 .mk{cursor:pointer}
@@ -108,6 +125,12 @@ svg text{font-family:var(--body)}
   .wind path:nth-child(4){animation-duration:9s;animation-delay:-1s}
   .wind path:nth-child(5){animation-duration:6.5s;animation-delay:-3s}
   .seg button.on{animation:glow 1.2s ease 1}
+  @keyframes march{to{stroke-dashoffset:-16}}
+  @keyframes drawIn{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+  .sib line{animation:march .8s linear infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .splash svg{animation:bob 1.6s ease-in-out infinite}
+  .kpi:hover{transform:translateY(-2px);transition:transform .2s}
   .row:active,.links a:active{transform:scale(.98)}
 }
 </style>
@@ -126,7 +149,10 @@ svg text{font-family:var(--body)}
   </nav>
 </div></header>
 
+<div class="splash" id="splash" hidden><div class="c"><svg viewBox="-40 -40 80 110" width="110" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="68" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/><g id="spBl"><path d="M0 0L-4 -34L4 -34Z" fill="var(--wind)"/><path d="M0 0L-4 -34L4 -34Z" fill="var(--wind)" transform="rotate(120)"/><path d="M0 0L-4 -34L4 -34Z" fill="var(--wind)" transform="rotate(240)"/></g><circle r="5" fill="var(--sun)"/></svg><h2>Çanakkale RES · GES</h2><p>Rüzgâr ve güneş atlası</p></div></div>
 <div class="wrap">
+  <div class="hero"><canvas id="sky" aria-hidden="true"></canvas>
+    <div class="ov"><div class="live"><small><span class="dotlive"></span>SİZ BAKARKEN ÜRETİM (TAHMİNİ)</small><b id="liveE">0 kWh</b></div><div class="live"><small>ŞU AN GÜÇ (TAHMİNİ)</small><b id="liveP">— MW</b></div></div></div>
   <div class="kpis" id="kpis"></div>
   <div class="filters">
     <div class="seg" id="fType"><button data-k="all" class="on">Tümü</button><button data-k="RES">Rüzgâr</button><button data-k="GES">Güneş</button></div>
@@ -329,17 +355,27 @@ function ilceTable(){
     return `<tr><td><b>${i}</b></td><td>${ps.filter(p=>p.t==="RES").length}</td><td>${ps.filter(p=>p.t==="GES").length}</td><td style="font-family:var(--mono)">${fmt(s("op"))}</td><td style="font-family:var(--mono)">${fmt(s("con")+s("plan"))}</td><td>${[...new Set(ps.map(parent))].slice(0,4).map(esc).join(", ")||"—"}</td></tr>`}).join("");
   $("#tIlce").innerHTML=`<thead><tr><th>İlçe</th><th>RES</th><th>GES</th><th>İşletmede MW</th><th>Gelecek MW</th><th>Başlıca firmalar</th></tr></thead><tbody>${rows}</tbody>`;
 }
+function closeSheet(){$("#sheet").hidden=true;$("#map").querySelector(".sib")?.remove()}
 function open(id){
   const p=P[id];
   $("#sheetIn").innerHTML=`<button class="close" aria-label="Kapat" id="cls">×</button><span class="pill p-${p.s}">${ST[p.s]}</span> <span class="pill" style="background:${col(p.t)}">${p.t==="GES"?"Güneş":"Rüzgâr"}</span>
   <h2 style="margin:8px 0 0">${esc(p.ad)}</h2>
   <dl><dt>İlçe</dt><dd>${esc(p.il)}</dd><dt>Kurulu güç</dt><dd>${fmt(p.mw)} MW</dd><dt>Proje şirketi</dt><dd>${esc(p.sir)}</dd><dt>Ana firma</dt><dd>${esc(p.ana)}</dd>${p.not?`<dt>Not</dt><dd>${esc(p.not)}</dd>`:""}<dt>Konum</dt><dd class="copy">${p.lat.toFixed(3)}, ${p.lon.toFixed(3)} (yaklaşık)</dd></dl>
   <div class="links"><a href="${gmap(p)}" target="_blank" rel="noopener">Google Haritalar'da aç</a><a href="${gsearch(p.ad+" Çanakkale")}" target="_blank" rel="noopener">Haberleri ara</a><a href="${gsearch(parent(p)+" iletişim")}" target="_blank" rel="noopener">Firma iletişimi</a></div>`;
-  $("#sheet").hidden=false; $("#cls").onclick=()=>$("#sheet").hidden=true; $("#cls").focus();
+  $("#sheet").hidden=false; links(p); $("#cls").onclick=closeSheet; $("#cls").focus();
+}
+function links(p){
+  const svg=$("#map");svg.querySelector(".sib")?.remove();
+  const sib=P.filter(q=>q.id!==p.id&&parent(q)===parent(p)&&parent(p)!=="Bilinmiyor"&&parent(p)!=="Çeşitli");
+  const x=X(p.lon),y=Y(p.lat),c=col(p.t);
+  let g=`<g class="sib" pointer-events="none">`;
+  sib.forEach(q=>{const x2=X(q.lon),y2=Y(q.lat);g+=`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="${c}"/><circle cx="${x2}" cy="${y2}" r="3" fill="${c}"/>`});
+  g+=`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="${c}" stroke-width="2.5">${RM?"":`<animate attributeName="r" values="8;18;8" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/>`}</circle></g>`;
+  svg.insertAdjacentHTML("beforeend",g);
 }
 function render(){kpis();drawMap();list();firms();charts()}
 document.addEventListener("click",e=>{const el=e.target.closest("[data-id]");if(el&&!el.closest("#sheet"))open(+el.dataset.id)});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#sheet").hidden=true;if(e.key==="Enter"&&e.target.matches(".mk[data-id]"))open(+e.target.dataset.id)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();if(e.key==="Enter"&&e.target.matches(".mk[data-id]"))open(+e.target.dataset.id)});
 [["#fType","t"],["#fStat","s"]].forEach(([s,k])=>$(s).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$(s).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));F[k]=b.dataset.k;render()}));
 $("#fIlce").addEventListener("change",e=>{F.il=e.target.value;render()});
 document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>{
@@ -350,6 +386,70 @@ document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("clic
 }));
 $("#srcs").innerHTML=SRC.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join("");
 ilceTable();render();
+/* splash */
+(()=>{let seen=false;try{seen=sessionStorage.getItem("sp")}catch(_){}
+ if(RM||seen)return;const s=$("#splash");s.hidden=false;
+ $("#spBl").innerHTML+=`<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1.2s" repeatCount="indefinite"/>`;
+ const done=()=>{s.classList.add("out");setTimeout(()=>s.hidden=true,550);try{sessionStorage.setItem("sp","1")}catch(_){}};
+ s.addEventListener("click",done);setTimeout(done,1500)})();
+/* ripple */
+document.addEventListener("pointerdown",e=>{if(RM)return;const t=e.target.closest(".row,.seg button,nav.tabs button,.links a");if(!t)return;
+ const r=t.getBoundingClientRect(),d=Math.max(r.width,r.height),sp=document.createElement("span");sp.className="rip";
+ sp.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;t.appendChild(sp);setTimeout(()=>sp.remove(),600)});
+/* live estimate: ortalama kapasite faktörü RES %33, GES %17 */
+const opW=P.filter(p=>p.s==="op"&&p.t==="RES").reduce((a,p)=>a+p.mw,0), opS=P.filter(p=>p.s==="op"&&p.t==="GES").reduce((a,p)=>a+p.mw,0);
+const t0=Date.now();
+function sunFactor(){const d=new Date(),hr=d.getHours()+d.getMinutes()/60;return hr<6.5||hr>18.5?0:Math.sin(Math.PI*(hr-6.5)/12)}
+function livePower(){const g=0.33+0.12*Math.sin(Date.now()/9000)+0.05*Math.sin(Date.now()/2300);return opW*g+opS*0.75*sunFactor()}
+setInterval(()=>{const hrs=(Date.now()-t0)/3.6e6,kwh=(opW*0.33+opS*0.17)*hrs*1000;
+ $("#liveE").textContent=kwh.toLocaleString("tr-TR",{maximumFractionDigits:0})+" kWh";
+ $("#liveP").textContent="~"+livePower().toLocaleString("tr-TR",{maximumFractionDigits:0})+" MW"},RM?2000:250);
+/* animated landscape */
+(()=>{const cv=$("#sky"),ctx=cv.getContext("2d");let W,H,dpr,T={};
+ const rd=()=>{const s=getComputedStyle(document.documentElement);["--bg","--sea","--land","--landline","--wind","--sun","--ink","--muted","--surface"].forEach(k=>T[k]=s.getPropertyValue(k).trim());
+   const m=T["--bg"].match(/[0-9a-f]{2}/gi);T.dark=m?(parseInt(m[0],16)+parseInt(m[1],16)+parseInt(m[2],16))<200:false};
+ const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};
+ rd();size();addEventListener("resize",size);matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",rd);
+ new MutationObserver(rd).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+ const turb=[[.12,.62,.55],[.22,.55,.75],[.33,.6,.6],[.5,.5,.9],[.63,.58,.65],[.76,.52,.8],[.88,.6,.55]].map(([x,y,s],i)=>({x,y,s,a:i*0.7,v:.9+i%3*.35}));
+ const clouds=Array.from({length:4},(_,i)=>({x:Math.random(),y:.12+i*.08,s:.6+Math.random()*.6,v:.006+Math.random()*.01}));
+ const stars=Array.from({length:40},()=>[Math.random(),Math.random()*.45,Math.random()]);
+ const birds=Array.from({length:3},(_,i)=>({x:-.1-i*.05,y:.25+i*.04,v:.03+i*.004}));
+ let last=performance.now();
+ function hill(y0,amp,f,ph,col){ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W;x+=8)ctx.lineTo(x,H*y0-amp*Math.sin(x/W*f+ph)-amp*.5*Math.sin(x/W*f*2.3+ph));ctx.lineTo(W,H);ctx.fillStyle=col;ctx.fill()}
+ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+  const g=ctx.createLinearGradient(0,0,0,H);
+  if(T.dark){g.addColorStop(0,"#0b1a2a");g.addColorStop(1,T["--sea"])}else{g.addColorStop(0,"#9fd0e3");g.addColorStop(1,"#e9f3f1")}
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(T.dark){stars.forEach(([x,y,p])=>{ctx.globalAlpha=.4+.6*Math.abs(Math.sin(t*1.5+p*9));ctx.fillStyle="#fff";ctx.fillRect(x*W,y*H,1.4,1.4)});ctx.globalAlpha=1}
+  // sun / moon
+  const sx=W*.82,sy=H*.24,sr=Math.min(22,H*.13);
+  if(!T.dark){ctx.save();ctx.translate(sx,sy);ctx.rotate(t*.25);ctx.strokeStyle=T["--sun"];ctx.lineWidth=2.4;ctx.lineCap="round";
+    for(let k=0;k<12;k++){ctx.rotate(Math.PI/6);const l=sr*(1.45+.15*Math.sin(t*3+k));ctx.beginPath();ctx.moveTo(sr*1.2,0);ctx.lineTo(l,0);ctx.stroke()}ctx.restore()
+    const sg=ctx.createRadialGradient(sx,sy,0,sx,sy,sr*3);sg.addColorStop(0,"rgba(255,200,80,.45)");sg.addColorStop(1,"rgba(255,200,80,0)");ctx.fillStyle=sg;ctx.fillRect(sx-sr*3,sy-sr*3,sr*6,sr*6)}
+  ctx.beginPath();ctx.arc(sx,sy,sr,0,7);ctx.fillStyle=T.dark?"#e8e4c9":T["--sun"];ctx.fill();
+  if(T.dark){ctx.beginPath();ctx.arc(sx+sr*.45,sy-sr*.2,sr*.9,0,7);ctx.fillStyle="#0e2030";ctx.fill()}
+  // clouds
+  clouds.forEach(c=>{c.x+=c.v*dt*(RM?0:1);if(c.x>1.2)c.x=-.2;const cx=c.x*W,cy=c.y*H,s=c.s*18;ctx.fillStyle=T.dark?"rgba(160,180,200,.18)":"rgba(255,255,255,.85)";
+    [[0,0,1],[.9,.2,.8],[-.9,.25,.75],[.3,-.4,.8]].forEach(([dx,dy,r])=>{ctx.beginPath();ctx.arc(cx+dx*s,cy+dy*s,r*s,0,7);ctx.fill()})});
+  // birds
+  if(!T.dark)birds.forEach(b=>{b.x+=b.v*dt*(RM?0:1);if(b.x>1.15)b.x=-.15;const bx=b.x*W,by=b.y*H+Math.sin(t*2+b.x*9)*3,f=Math.sin(t*9+b.y*30)*3;ctx.strokeStyle=T["--ink"];ctx.globalAlpha=.55;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(bx-5,by-f);ctx.quadraticCurveTo(bx-2,by-1,bx,by);ctx.quadraticCurveTo(bx+2,by-1,bx+5,by-f);ctx.stroke();ctx.globalAlpha=1});
+  hill(.72,10,6,1.2,T.dark?"#1a3036":"#b9d3c8");
+  // turbines
+  turb.forEach(o=>{o.a+=o.v*dt*(RM?0:1);const x=o.x*W,y=o.y*H,L=o.s*34,hy=y-L*.2;
+   ctx.strokeStyle=T.dark?"#c9d6d8":"#ffffff";ctx.lineWidth=2.2*o.s+.6;ctx.beginPath();ctx.moveTo(x,hy);ctx.lineTo(x,H*.86);ctx.stroke();
+   ctx.save();ctx.translate(x,hy);ctx.rotate(o.a);ctx.fillStyle=T.dark?"#dfe8ea":"#ffffff";
+   for(let k=0;k<3;k++){ctx.rotate(Math.PI*2/3);ctx.beginPath();ctx.moveTo(0,-1.8);ctx.quadraticCurveTo(L*.35,-3.2,L*.75,0);ctx.lineTo(0,1.8);ctx.fill()}ctx.restore();
+   ctx.beginPath();ctx.arc(x,hy,2.4*o.s+.8,0,7);ctx.fillStyle=T["--wind"];ctx.fill()});
+  hill(.86,6,4,3.1,T.dark?"#14262b":"#9fc2b3");
+  // solar rows with glint
+  for(let i=0;i<9;i++){const px=W*.04+i*W*.035,py=H*.9;ctx.fillStyle=T.dark?"#2a4a66":"#2f5f86";ctx.save();ctx.translate(px,py);ctx.transform(1,0,-.5,1,0,0);ctx.fillRect(0,0,W*.03,7);
+   const gl=((t*.5-i*.06)%1.6);if(gl>0&&gl<.3&&!RM){ctx.fillStyle="rgba(255,255,255,"+(.7*(1-Math.abs(gl-.15)/.15))+")";ctx.fillRect(0,0,W*.03,7)}ctx.restore()}
+  // sea
+  ctx.fillStyle=T.dark?"#123241":"#7fb6cc";ctx.fillRect(W*.42,H*.93,W*.58,H*.07);
+  ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=1;for(let i=0;i<5;i++){const wx=W*.45+((i*W*.12+t*20)%(W*.55));ctx.beginPath();ctx.moveTo(wx,H*.96);ctx.lineTo(wx+10,H*.96);ctx.stroke()}
+  if(!RM)requestAnimationFrame(frame)}
+ requestAnimationFrame(frame);if(RM)setInterval(()=>requestAnimationFrame(frame),3000)})();
 if(!RM)$("#logoBlades").innerHTML+=`<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="3s" repeatCount="indefinite"/>`;
 try{const t=localStorage.getItem("tab");if(t)document.querySelector(`nav.tabs button[data-v="${t}"]`)?.click()}catch(_){}
 </script>
