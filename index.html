@@ -40,8 +40,8 @@ nav.tabs button:focus-visible,button:focus-visible,select:focus-visible,a:focus-
 .kpi span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 @media (max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px}
-.seg button{border:0;background:none;color:var(--muted);font:600 .8rem var(--body);padding:6px 11px;border-radius:999px;cursor:pointer}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg button{white-space:nowrap;flex:none;border:0;background:none;color:var(--muted);font:600 .8rem var(--body);padding:6px 11px;border-radius:999px;cursor:pointer}
 .seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px #0002}
 select{font:500 .85rem var(--body);padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .mapbox{background:var(--sea);border-radius:14px;overflow:hidden;border:1px solid var(--line);position:relative}
@@ -86,12 +86,35 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertic
 th{color:var(--muted);font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
 .tscroll{overflow-x:auto}
 svg text{font-family:var(--body)}
-@media (prefers-reduced-motion:no-preference){.mk{transition:r .15s}}
+
+.bar .track span{transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.logo{display:inline-block;width:30px;height:30px;vertical-align:-4px;margin-right:6px}
+.wind path{fill:none;stroke:var(--surface);stroke-width:1.4;stroke-linecap:round;opacity:.55;stroke-dasharray:28 140}
+.mk{cursor:pointer}
+.mk:hover .hit,.mk:focus .hit{stroke:var(--ink);stroke-width:2}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+  @keyframes gust{from{stroke-dashoffset:168}to{stroke-dashoffset:0}}
+  @keyframes glow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--wind) 25%,transparent)}}
+  section:not([hidden]){animation:fadeUp .35s ease both}
+  .row,.firm,.kpi,.steps .card{animation:fadeUp .4s ease both;animation-delay:calc(var(--i,0) * 35ms)}
+  .mk{animation:fade .5s ease both;animation-delay:calc(var(--i,0) * 18ms)}
+  .sheet:not([hidden]){animation:slideUp .32s cubic-bezier(.2,.8,.2,1)}
+  .wind path{animation:gust 6s linear infinite}
+  .wind path:nth-child(2){animation-duration:8s;animation-delay:-2s}
+  .wind path:nth-child(3){animation-duration:7s;animation-delay:-4s}
+  .wind path:nth-child(4){animation-duration:9s;animation-delay:-1s}
+  .wind path:nth-child(5){animation-duration:6.5s;animation-delay:-3s}
+  .seg button.on{animation:glow 1.2s ease 1}
+  .row:active,.links a:active{transform:scale(.98)}
+}
 </style>
 </head><body>
 
 <header class="top"><div class="in">
-  <h1>Çanakkale RES · GES Atlası</h1>
+  <h1><svg class="logo" viewBox="-16 -16 32 32" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="16" stroke="var(--muted)" stroke-width="2"/><g id="logoBlades"><path d="M0 0L-2 -13L2 -13Z" fill="var(--wind)"/><path d="M0 0L-2 -13L2 -13Z" fill="var(--wind)" transform="rotate(120)"/><path d="M0 0L-2 -13L2 -13Z" fill="var(--wind)" transform="rotate(240)"/></g><circle r="2.4" fill="var(--sun)"/></svg>Çanakkale RES · GES Atlası</h1>
   <p class="sub">Rüzgâr ve güneş santralleri, yatırımcılar, ana firmalar · 12 ilçe · Aralık 2026 derlemesi</p>
   <nav class="tabs" role="tablist">
     <button role="tab" data-v="harita" aria-selected="true">Harita</button>
@@ -221,6 +244,7 @@ const P=[
 const SITES={"Enerjisa Üretim":"https://www.enerjisauretim.com.tr","Borusan EnBW":"https://www.borusanenbw.com.tr","Akfen Yenilenebilir":"https://www.akfen.com.tr","Mogan Enerji":"https://mogan.com.tr"};
 const SRC=[["Enerji Atlası – Çanakkale RES","https://www.enerjiatlasi.com/ruzgar-enerjisi-haritasi/canakkale"],["Enerjisa Üretim RES portföyü","https://www.enerjisauretim.com.tr/enerji-uretimi/ruzgar-santrallerimiz/"],["Akfen yenilenebilir portföy","https://www.akfen.com.tr/renewable"],["Borusan EnBW Saros RES","https://www.borusanenbw.com.tr/en/energy-power-plants/wind-energy/saros-wpp"],["RİTM – izlenen RES'ler","https://ritm.enerji.gov.tr/news/res.php"],["Merge RES ÇED kararı","https://yesilhaber.net/merge-res-canakkale-30-mwh-depolama-ced-karari/"],["ÇED sonuçları Temmuz 2025","https://insaattedarik.com.tr/enerji/enerji-projeleri-ced-sonuclari-temmuz-2025/"],["Kocalar RES 60,1 MW","https://www.enerjibulteni.com/2026/04/06/akfen-yenilenebilir-enerji-kocalar-reste-gucunu-artirdi/"],["Gülpınar RES","https://www.milliyet.com.tr/ekonomi/milliyet-enerji/1-milyon-kisinin-yillik-enerji-ihtiyacini-karsilayacak-250-milyon-avroluk-yatirim-7061670"],["Garet Enerji hibrit GES","https://www.enerjigunlugu.net/garet-enerjiden-canakkaleye-gunes-santrali-68090h.htm"],["Ilgardere RES davası","https://www.haberler.com/guncel/canakkale-de-ilgardere-res-projesi-kapasite-19578659-haberi/"],["Deniz üstü RES adayları","https://www.evrensel.net/haber/6002832/daglar-tepeler-ovalar-doldu-sira-denizlere-geldi-kuzey-ege-de-deniz-ustunde-res-yapilmasi-icin-calisma-baslatildi"],["Ezine Belediyesi GES","https://www.engundem.com/ezine-belediyesi-ges-projesiyle-kendi-elektrigini-uretecek-3267.html"],["Lapseki Belediyesi GES","https://www.bogazgazetesi.com.tr/canakkalede-40-milyon-tllik-dev-yatirim"],["Doğanlar Mobilya Biga GES","https://www.gaphaberleri.com/haber/224472/doganlar-mobilyanin-ges-yatirimi.html"],["Çanakkale GES kalan kapasite","https://kapasite.azimutsolarenerji.com.tr/canakkale"],["Bayçöl: YEKA Çanakkale tamamlandı","https://www.enerjigunlugu.net/service/amp/baycol-ruzgar-ekipman-fabrikalari-ihracat-merkezi-haline-geldi-69954h.htm"]];
 
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ST={op:"İşletmede",con:"Yapım / artış",plan:"Planlanan"};
 const F={t:"all",s:"all",il:"all"};
 const $=s=>document.querySelector(s);
@@ -249,19 +273,34 @@ function drawMap(){
   h+=`<text x="590" y="250" text-anchor="end" font-size="10" fill="var(--muted)" transform="rotate(-90 590 250)">BALIKESİR</text>`;
   h+=`<text x="${X(26.95)}" y="${Y(40.52)}" font-size="10" fill="var(--muted)" font-style="italic">Marmara Denizi</text><text x="${X(25.65)}" y="${Y(39.6)}" font-size="10" fill="var(--muted)" font-style="italic">Ege Denizi</text><text x="${X(26.2)}" y="${Y(40.55)}" font-size="10" fill="var(--muted)" font-style="italic">Saros Körfezi</text>`;
   Object.entries(IC).forEach(([n,[la,lo]])=>{h+=`<text x="${X(lo)}" y="${Y(la)}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--muted)" opacity=".75" style="letter-spacing:.06em">${n.toUpperCase()}</text>`});
-  [...v].sort((a,b)=>b.mw-a.mw).forEach(p=>{
-    const r=Math.max(4,Math.sqrt(p.mw||1)*1.35), x=X(p.lon), y=Y(p.lat), c=col(p.t);
-    const st=p.s==="op"?`fill="${c}" fill-opacity=".8" stroke="var(--surface)" stroke-width="1.2"`:p.s==="con"?`fill="${c}" fill-opacity=".35" stroke="var(--con)" stroke-width="2"`:`fill="${c}" fill-opacity=".15" stroke="var(--plan)" stroke-width="1.8" stroke-dasharray="3 2"`;
-    h+=`<circle class="mk" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" ${st} data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.ad)}" style="cursor:pointer"><title>${esc(p.ad)} · ${fmt(p.mw)} MW</title></circle>`;
+  h+=`<g class="wind">${[[40.62,25.6],[40.35,25.65],[39.95,25.6],[39.6,25.7],[40.55,27.0]].map(([la,lo],i)=>`<path d="M${X(lo)},${Y(la)} q60,-18 120,0 t120,0"/>`).join("")}</g>`;
+  [...v].sort((a,b)=>b.mw-a.mw).forEach((p,i)=>{
+    const r=Math.max(5,Math.sqrt(p.mw||1)*1.35), x=X(p.lon).toFixed(1), y=Y(p.lat).toFixed(1), c=col(p.t);
+    const base=p.s==="op"?`fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="1.2"`:p.s==="con"?`fill="${c}" fill-opacity=".18" stroke="var(--con)" stroke-width="2"`:`fill="${c}" fill-opacity=".1" stroke="var(--plan)" stroke-width="1.6" stroke-dasharray="3 2"`;
+    let inner="";
+    const spin=(d)=>RM||p.s==="plan"?"":`<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${d}s" repeatCount="indefinite"/>`;
+    if(p.t==="RES"){
+      const L=r*0.85,w=Math.max(1.2,r*0.13);
+      inner=`<g>${[0,120,240].map(a=>`<path d="M0 0L${-w} ${-L}L${w} ${-L}Z" fill="${c}" transform="rotate(${a})"/>`).join("")}${spin((2+((p.id*7)%30)/10).toFixed(1))}</g><circle r="${Math.max(1.6,r*.14)}" fill="var(--surface)" stroke="${c}"/>`;
+    }else{
+      const rr=r*0.5;
+      inner=`<g>${Array.from({length:8},(_,k)=>`<line x1="0" y1="${-rr*1.25}" x2="0" y2="${-r*.95}" stroke="${c}" stroke-width="${Math.max(1,r*.09)}" stroke-linecap="round" transform="rotate(${k*45})"/>`).join("")}${spin(14)}</g><circle r="${rr}" fill="${c}"/>`;
+    }
+    const pulse=p.s==="con"&&!RM?`<circle r="${r}" fill="none" stroke="var(--con)" stroke-width="1.5"><animate attributeName="r" from="${r}" to="${r*1.8}" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" from=".8" to="0" dur="1.8s" repeatCount="indefinite"/></circle>`:"";
+    h+=`<g class="mk" style="--i:${i}" transform="translate(${x},${y})" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.ad)}"><title>${esc(p.ad)} · ${fmt(p.mw)} MW</title>${pulse}<circle class="hit" r="${r}" ${base}/>${inner}</g>`;
   });
   svg.innerHTML=h;
 }
 function kpis(){
   const v=vis(),sum=f=>v.filter(f).reduce((a,p)=>a+p.mw,0);
   const firms=new Set(v.map(parent)).size;
-  $("#kpis").innerHTML=[[fmt(sum(p=>p.s==="op"))+" MW","İşletmede"],[fmt(sum(p=>p.s!=="op"))+" MW","Yapım + planlanan"],[v.length,"Santral / proje"],[firms,"Ana firma / kurum"]].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
+  const vals=[[sum(p=>p.s==="op")," MW","İşletmede"],[sum(p=>p.s!=="op")," MW","Yapım + planlanan"],[v.length,"","Santral / proje"],[firms,"","Ana firma / kurum"]];
+  if(!$("#kpis").children.length)$("#kpis").innerHTML=vals.map(([,u,s],i)=>`<div class="kpi" style="--i:${i}"><b data-v="0">0${u}</b><span>${s}</span></div>`).join("");
+  $("#kpis").querySelectorAll("b").forEach((b,i)=>{const to=vals[i][0],u=vals[i][1],from=+b.dataset.v||0;b.dataset.v=to;
+    if(RM){b.textContent=(to?fmt(to):"0")+u;return}
+    const t0=performance.now(),D=900;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3),n=from+(to-from)*e;b.textContent=(Number.isInteger(to)&&!u?Math.round(n):fmt(n)||"0")+u;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
 }
-function rowHTML(p){return `<button class="row" data-id="${p.id}"><span class="dot" style="background:${col(p.t)}"></span><span style="min-width:0"><span class="nm">${esc(p.ad)}</span><br><span class="meta">${esc(p.il)} · ${esc(p.sir)} · <span class="pill p-${p.s}">${ST[p.s]}</span></span></span><span class="mw">${fmt(p.mw)} MW</span></button>`}
+function rowHTML(p,i){return `<button class="row" style="--i:${Math.min(i,20)}" data-id="${p.id}"><span class="dot" style="background:${col(p.t)}"></span><span style="min-width:0"><span class="nm">${esc(p.ad)}</span><br><span class="meta">${esc(p.il)} · ${esc(p.sir)} · <span class="pill p-${p.s}">${ST[p.s]}</span></span></span><span class="mw">${fmt(p.mw)} MW</span></button>`}
 function list(){const v=vis().sort((a,b)=>b.mw-a.mw);$("#list").innerHTML=v.length?v.map(rowHTML).join(""):`<p class="note">Bu filtrede kayıt yok.</p>`}
 function firms(){
   const g={};vis().forEach(p=>{(g[parent(p)] ||= []).push(p)});
@@ -269,20 +308,21 @@ function firms(){
   $("#firms").innerHTML=arr.map(([n,ps])=>{
     const tot=ps.reduce((s,p)=>s+p.mw,0), full=ps[0].ana, site=Object.entries(SITES).find(([k])=>n.startsWith(k));
     const subs=[...new Set(ps.map(p=>p.sir))].join(", ");
-    return `<div class="card firm"><div style="display:flex;justify-content:space-between;gap:8px"><h3 style="min-width:0">${esc(full)}</h3><span class="mw" style="font-family:var(--mono)">${fmt(tot)} MW</span></div>
+    return `<div class="card firm" style="--i:${Math.min(arr.indexOf(arr.find(a=>a[0]===n)),20)}"><div style="display:flex;justify-content:space-between;gap:8px"><h3 style="min-width:0">${esc(full)}</h3><span class="mw" style="font-family:var(--mono)">${fmt(tot)} MW</span></div>
     <div class="projs">Proje şirketleri: ${esc(subs)}</div>
     <div class="projs">${ps.map(p=>`${esc(p.ad)} (${esc(p.il)}, ${ST[p.s].toLowerCase()})`).join(" · ")}</div>
     <div class="links">${site?`<a href="${site[1]}" target="_blank" rel="noopener">Web sitesi</a>`:""}<a href="${gsearch(n+" iletişim")}" target="_blank" rel="noopener">Firmayı ara</a><a href="${gsearch(subs.split(",")[0]+" ticaret sicil")}" target="_blank" rel="noopener">Sicil kaydı ara</a></div></div>`}).join("");
 }
 function bars(el,rows,max){
-  $(el).innerHTML=rows.map(r=>`<div class="bar"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.n)}">${esc(r.n)}</span><div class="track">${r.parts.map(([v,c])=>`<span style="width:${(v/max*100).toFixed(2)}%;background:${c}"></span>`).join("")}</div><span class="v">${fmt(r.parts.reduce((a,[v])=>a+v,0))}</span></div>`).join("");
+  $(el).innerHTML=rows.map(r=>`<div class="bar"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.n)}">${esc(r.n)}</span><div class="track">${r.parts.map(([v,c])=>`<span data-w="${(v/max*100).toFixed(2)}" style="width:0;background:${c}"></span>`).join("")}</div><span class="v">${fmt(r.parts.reduce((a,[v])=>a+v,0))}</span></div>`).join("");
 }
+function growBars(){requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".track span[data-w]").forEach(s=>s.style.width=s.dataset.w+"%")))}
 function charts(){
   const v=vis(),C={op:"var(--ok)",con:"var(--con)",plan:"var(--plan)"};
   const by=(key)=>{const g={};v.forEach(p=>{const k=key(p);g[k] ||= {op:0,con:0,plan:0};g[k][p.s]+=p.mw});return Object.entries(g).map(([n,o])=>({n,parts:["op","con","plan"].map(s=>[o[s],C[s]]),tot:o.op+o.con+o.plan})).sort((a,b)=>b.tot-a.tot)};
   const a=by(p=>p.il), m1=Math.max(1,...a.map(r=>r.tot)); bars("#chIlce",a,m1);
   const b=by(parent).slice(0,12), m2=Math.max(1,...b.map(r=>r.tot)); bars("#chFirm",b,m2);
-  const t=["RES","GES"].map(k=>({n:k==="RES"?"Rüzgâr":"Güneş",parts:[[v.filter(p=>p.t===k).reduce((s,p)=>s+p.mw,0),col(k)]]})); bars("#chType",t,Math.max(1,...t.map(r=>r.parts[0][0])));
+  const t=["RES","GES"].map(k=>({n:k==="RES"?"Rüzgâr":"Güneş",parts:[[v.filter(p=>p.t===k).reduce((s,p)=>s+p.mw,0),col(k)]]})); bars("#chType",t,Math.max(1,...t.map(r=>r.parts[0][0])));growBars();
 }
 function ilceTable(){
   const rows=IL.map(i=>{const ps=P.filter(p=>p.il===i);const s=k=>ps.filter(p=>p.s===k).reduce((a,p)=>a+p.mw,0);
@@ -299,16 +339,18 @@ function open(id){
 }
 function render(){kpis();drawMap();list();firms();charts()}
 document.addEventListener("click",e=>{const el=e.target.closest("[data-id]");if(el&&!el.closest("#sheet"))open(+el.dataset.id)});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#sheet").hidden=true;if(e.key==="Enter"&&e.target.matches("circle[data-id]"))open(+e.target.dataset.id)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#sheet").hidden=true;if(e.key==="Enter"&&e.target.matches(".mk[data-id]"))open(+e.target.dataset.id)});
 [["#fType","t"],["#fStat","s"]].forEach(([s,k])=>$(s).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$(s).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));F[k]=b.dataset.k;render()}));
 $("#fIlce").addEventListener("change",e=>{F.il=e.target.value;render()});
 document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll("nav.tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
   document.querySelectorAll("section[id^=v-]").forEach(s=>s.hidden=s.id!=="v-"+b.dataset.v);
+  if(b.dataset.v==="grafik"){document.querySelectorAll(".track span[data-w]").forEach(s=>s.style.width="0");growBars()}
   try{localStorage.setItem("tab",b.dataset.v)}catch(_){}
 }));
 $("#srcs").innerHTML=SRC.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join("");
 ilceTable();render();
+if(!RM)$("#logoBlades").innerHTML+=`<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="3s" repeatCount="indefinite"/>`;
 try{const t=localStorage.getItem("tab");if(t)document.querySelector(`nav.tabs button[data-v="${t}"]`)?.click()}catch(_){}
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
